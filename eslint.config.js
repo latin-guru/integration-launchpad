@@ -22,7 +22,7 @@ export default [
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['examples/**/*.mjs', 'tests/**/*.js', '*.config.js'],
+    files: ['examples/**/*.mjs', 'tests/**/*.js', '*.config.js', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 ];

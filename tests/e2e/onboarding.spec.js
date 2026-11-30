@@ -81,3 +81,23 @@ test('map, test, go live, and export the integration doc', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(page.getByTestId('sidebar-gate')).toContainText('Not ready for go-live');
 });
+
+test('serves the Open Graph preview image from the Pages build', async ({ request }) => {
+  const pageRes = await request.get('./');
+  expect(pageRes.ok()).toBeTruthy();
+  const html = await pageRes.text();
+  expect(html).toContain('property="og:image"');
+  expect(html).toContain('https://latin-guru.github.io/integration-launchpad/og-image.png');
+  expect(html).toContain('name="twitter:card"');
+  expect(html).toContain('content="summary_large_image"');
+  expect(html).toContain('Bayline Loop');
+  expect(html).toContain('Juniper &amp; Moss');
+
+  const image = await request.get('./og-image.png');
+  expect(image.ok()).toBeTruthy();
+  expect(image.headers()['content-type'] ?? '').toContain('image/png');
+  const bytes = await image.body();
+  expect(bytes.subarray(12, 16).toString('ascii')).toBe('IHDR');
+  expect(bytes.readUInt32BE(16)).toBe(1200);
+  expect(bytes.readUInt32BE(20)).toBe(627);
+});
